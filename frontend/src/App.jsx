@@ -17,7 +17,7 @@ function App() {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ title: text, user_id: 1 })
     });
-    setText("");
+    setText(""); 
     const res = await fetch('http://localhost:8000/tasks');
     const data = await res.json();
     setTasks(data);
