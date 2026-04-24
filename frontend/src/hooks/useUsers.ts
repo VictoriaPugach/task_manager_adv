@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
+import { User } from "../types";
 
-export function useUsers(apiBaseUrl) {
+export function useUsers(apiBaseUrl?: string) {
   const API_BASE_URL = useMemo(
     () => apiBaseUrl ?? "http://localhost:8000",
     [apiBaseUrl],
   );
 
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState<User[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -15,7 +16,7 @@ export function useUsers(apiBaseUrl) {
       try {
         const res = await fetch(`${API_BASE_URL}/users`);
         if (!res.ok) return;
-        const data = await res.json();
+        const data: User[] = await res.json();
         if (!cancelled) setUsers(data);
       } catch (e) {
         console.error(e);
@@ -29,4 +30,3 @@ export function useUsers(apiBaseUrl) {
 
   return { users };
 }
-
