@@ -16,6 +16,7 @@ import "./DashboardPage.scss";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 const PIE_COLORS = ["#6366f1", "#f59e0b", "#10b981"];
+const EMPTY_MESSAGE = "Нет данных для отображения";
 
 interface FastestUser {
   user_name: string;
@@ -103,7 +104,7 @@ export default function DashboardPage() {
           <h2>Топ-3 по скорости</h2>
           <p className="dashboard__hint">Среднее время в In Progress до Done</p>
           {stats.fastest_users.length === 0 ? (
-            <p className="dashboard__empty">Нет данных</p>
+            <p className="dashboard__empty">{EMPTY_MESSAGE}</p>
           ) : (
             <table className="dashboard__table">
               <thead>
@@ -131,7 +132,7 @@ export default function DashboardPage() {
         <div className="dashboard__card dashboard__card--center">
           <h2>По статусам</h2>
           {stats.status_distribution.length === 0 ? (
-            <p className="dashboard__empty">Нет задач</p>
+            <p className="dashboard__empty">{EMPTY_MESSAGE}</p>
           ) : (
             <PieChart width={280} height={260}>
               <Pie
@@ -163,7 +164,7 @@ export default function DashboardPage() {
           Время изменения количества невыполненных задач
         </p>
         {chartData.length === 0 ? (
-          <p className="dashboard__empty">Нет данных</p>
+          <p className="dashboard__empty">{EMPTY_MESSAGE}</p>
         ) : (
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 60 }}>
@@ -194,7 +195,7 @@ export default function DashboardPage() {
         <h2>Рейтинг команды по выполнению задач</h2>
         <p className="dashboard__hint">За каждую задачу High = 3 балла · Medium = 2 · Low = 1</p>
         {stats.quality_scores.length === 0 ? (
-          <p className="dashboard__empty">Нет выполненных задач</p>
+          <p className="dashboard__empty">{EMPTY_MESSAGE}</p>
         ) : (
           <table className="dashboard__table">
             <thead>

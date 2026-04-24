@@ -72,16 +72,20 @@ export default function MainPage() {
         </div>
       ) : null}
 
-      <TaskList
-        tasks={filteredTasks}
-        onStatusChange={(taskId, nextStatus) =>
-          updateTaskStatus(taskId, nextStatus, currentUserId)
-        }
-        onPriorityChange={(taskId, nextPriority) =>
-          updateTaskPriority(taskId, nextPriority, currentUserId)
-        }
-        onDelete={deleteTask}
-      />
+      {!isLoading && filteredTasks.length === 0 ? (
+        <p className="mainPage__empty">Список задач пуст.</p>
+      ) : !isLoading ? (
+        <TaskList
+          tasks={filteredTasks}
+          onStatusChange={(taskId, nextStatus) =>
+            updateTaskStatus(taskId, nextStatus, currentUserId)
+          }
+          onPriorityChange={(taskId, nextPriority) =>
+            updateTaskPriority(taskId, nextPriority, currentUserId)
+          }
+          onDelete={deleteTask}
+        />
+      ) : null}
     </div>
   );
 }
