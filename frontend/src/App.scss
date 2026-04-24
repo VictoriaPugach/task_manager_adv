@@ -1,18 +1,44 @@
+:root {
+  --accent: #ff4900;
+  --accent-hover: #d93d00;
+  --accent-light: rgba(255, 73, 0, 0.08);
+  --surface: #f2f2f2;
+  --surface-dark: #e8e8e8;
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --text-muted: #888888;
+  --border: rgba(0, 0, 0, 0.1);
+  --radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Cera Pro', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+}
+
 .app {
   padding: 40px;
-  font-family: sans-serif;
 }
 
 .error {
   margin: 12px 0;
-  padding: 10px 12px;
-  border: 1px solid #ffb4b4;
-  background: #fff2f2;
-  color: #7a0017;
-  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 73, 0, 0.3);
+  background: rgba(255, 73, 0, 0.06);
+  color: #a82f00;
+  border-radius: var(--radius);
   display: flex;
   gap: 10px;
   align-items: center;
   justify-content: space-between;
+  font-family: 'Cera Pro', Arial, sans-serif;
 }
 

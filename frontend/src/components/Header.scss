@@ -2,28 +2,48 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--surface);
+  font-family: 'Cera Pro', Arial, sans-serif;
 }
 
 .header__title {
   font-size: 20px;
   font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.3px;
 }
 
 .header__nav {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .header__link {
   text-decoration: none;
-  color: inherit;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: var(--text);
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  font-family: 'Cera Pro', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  &:hover {
+    background: var(--surface);
+    border-color: transparent;
+  }
 }
 
 .header__link--active {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--accent);
+  color: #fff;
+  border-color: transparent;
+
+  &:hover {
+    background: var(--accent-hover);
+  }
 }
 

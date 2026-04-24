@@ -2,6 +2,7 @@
   list-style: none;
   padding: 0;
   margin: 0;
+  font-family: 'Cera Pro', Arial, sans-serif;
 }
 
 .taskList__item {
@@ -9,12 +10,23 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover {
+    border-color: rgba(255, 73, 0, 0.25);
+    background: var(--accent-light);
+  }
 }
 
 .taskList__main {
   flex: 1 1 auto;
   min-width: 0;
+  font-size: 14px;
 }
 
 .taskList__delete {
@@ -23,17 +35,18 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1;
-  color: #555;
+  color: var(--text-muted);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 
   &:hover {
-    background: #fee;
-    border-color: #c99;
-    color: #a00;
+    background: rgba(255, 73, 0, 0.1);
+    border-color: rgba(255, 73, 0, 0.4);
+    color: var(--accent);
   }
 }

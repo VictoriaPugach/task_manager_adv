@@ -129,9 +129,9 @@ export default function DashboardPage() {
       </div>
 
       <div className="dashboard__card">
-        <h2>Количество невыполненных задач (по времени)</h2>
+        <h2>График изменения количества невыполненных задач</h2>
         <p className="dashboard__hint">
-          Точка при создании задачи и при каждом изменении статуса
+          Время изменения количества невыполненных задач
         </p>
         {chartData.length === 0 ? (
           <p className="dashboard__empty">Нет данных</p>
@@ -162,8 +162,8 @@ export default function DashboardPage() {
       </div>
 
       <div className="dashboard__card">
-        <h2>Рейтинг качества</h2>
-        <p className="dashboard__hint">High = 3 балла · Medium = 2 · Low = 1</p>
+        <h2>Рейтинг команды по выполнению задач</h2>
+        <p className="dashboard__hint">За каждую задачу High = 3 балла · Medium = 2 · Low = 1</p>
         {stats.quality_scores.length === 0 ? (
           <p className="dashboard__empty">Нет выполненных задач</p>
         ) : (
