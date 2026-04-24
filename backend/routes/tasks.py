@@ -154,6 +154,72 @@ def delete_task(task_id: int):
                 conn.close()
 
 
+@router.get("/tasks/{task_id}/details")
+def get_task_details(task_id: int):
+    conn = None
+    cursor = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT t.created_at, u.name AS created_by_name
+            FROM tasks t
+            LEFT JOIN users u ON u.id = t.user_id
+            WHERE t.id = %s
+            """,
+            (task_id,),
+        )
+        row = cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="task not found")
+
+        created_at = row.get("created_at")
+        created_at_iso = (
+            created_at.isoformat() if hasattr(created_at, "isoformat") else created_at
+        )
+
+        cursor.execute(
+            """
+            SELECT l.old_value, l.new_value, l.changed_at,
+                   COALESCE(u.name, 'Unknown') AS changed_by_name
+            FROM task_change_log l
+            LEFT JOIN users u ON u.id = l.changed_by_user_id
+            WHERE l.task_id = %s AND l.field_name = 'status'
+            ORDER BY l.changed_at ASC
+            """,
+            (task_id,),
+        )
+        changes = []
+        for r in cursor.fetchall():
+            ts = r["changed_at"]
+            changes.append(
+                {
+                    "old_value": r.get("old_value"),
+                    "new_value": r.get("new_value"),
+                    "changed_at": ts.isoformat() if hasattr(ts, "isoformat") else str(ts),
+                    "changed_by_name": r.get("changed_by_name") or "Unknown",
+                }
+            )
+
+        return {
+            "created_at": created_at_iso,
+            "created_by_name": row.get("created_by_name") or "Unknown",
+            "status_changes": changes,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        try:
+            if cursor:
+                cursor.close()
+        finally:
+            if conn:
+                conn.close()
+
+
 @router.patch("/tasks/{task_id}/status")
 async def update_task_status(task_id: int, request: Request):
     conn = None

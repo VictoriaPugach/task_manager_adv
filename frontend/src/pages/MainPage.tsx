@@ -77,10 +77,11 @@ export default function MainPage() {
       ) : !isLoading ? (
         <TaskList
           tasks={filteredTasks}
-          onStatusChange={(taskId, nextStatus) =>
+          apiBaseUrl={import.meta.env.VITE_API_BASE_URL}
+          onStatusChange={(taskId: number, nextStatus: TaskStatus) =>
             updateTaskStatus(taskId, nextStatus, currentUserId)
           }
-          onPriorityChange={(taskId, nextPriority) =>
+          onPriorityChange={(taskId: number, nextPriority: TaskPriority) =>
             updateTaskPriority(taskId, nextPriority, currentUserId)
           }
           onDelete={deleteTask}

@@ -11,6 +11,19 @@ export interface Task {
   created_at: string;
 }
 
+export interface TaskStatusChangeEntry {
+  old_value: string | null;
+  new_value: string;
+  changed_at: string;
+  changed_by_name: string;
+}
+
+export interface TaskDetailsResponse {
+  created_at: string | null;
+  created_by_name: string;
+  status_changes: TaskStatusChangeEntry[];
+}
+
 export interface User {
   id: number;
   name: string;
