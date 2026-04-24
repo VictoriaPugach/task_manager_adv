@@ -7,3 +7,4 @@ frontend/dist/
 backend/__pycache__/
 backend/routes/__pycache__/
 *.pyc
+**/__pycache__/

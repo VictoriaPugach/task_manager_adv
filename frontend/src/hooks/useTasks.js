@@ -49,7 +49,12 @@ export function useTasks(apiBaseUrl) {
     };
   }, [API_BASE_URL, search, isLoading]);
 
-  const addTask = async (title) => {
+  const addTask = async (
+    title,
+    status = "Backlog",
+    priority = "Medium",
+    userId = 1,
+  ) => {
     try {
       const normalizedTitle = String(title ?? "").trim().slice(0, 255);
       if (!normalizedTitle) return false;
@@ -57,7 +62,12 @@ export function useTasks(apiBaseUrl) {
       await fetchJson(`${API_BASE_URL}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: normalizedTitle, user_id: 1 }),
+        body: JSON.stringify({
+          title: normalizedTitle,
+          status,
+          priority,
+          user_id: userId,
+        }),
       });
       const data = await fetchJson(`${API_BASE_URL}/tasks`);
       setTasks(data);
@@ -68,6 +78,48 @@ export function useTasks(apiBaseUrl) {
     }
   };
 
-  return { tasks, search, setSearch, isLoading, addTask };
+  const updateTaskStatus = async (taskId, status) => {
+    try {
+      await fetchJson(`${API_BASE_URL}/tasks/${taskId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, status } : t)),
+      );
+      return true;
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  };
+
+  const updateTaskPriority = async (taskId, priority) => {
+    try {
+      await fetchJson(`${API_BASE_URL}/tasks/${taskId}/priority`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priority }),
+      });
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, priority } : t)),
+      );
+      return true;
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  };
+
+  return {
+    tasks,
+    search,
+    setSearch,
+    isLoading,
+    addTask,
+    updateTaskStatus,
+    updateTaskPriority,
+  };
 }
 
