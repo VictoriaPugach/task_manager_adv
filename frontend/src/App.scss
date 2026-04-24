@@ -3,3 +3,25 @@
   font-family: sans-serif;
 }
 
+.error {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #ffb4b4;
+  background: #fff2f2;
+  color: #7a0017;
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.error__btn {
+  border: 1px solid #ffb4b4;
+  background: #fff;
+  color: inherit;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
