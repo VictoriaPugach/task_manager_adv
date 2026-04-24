@@ -1,16 +1,24 @@
 import React from "react";
+import { Task, TaskStatus, TaskPriority } from "../types";
 import "./TaskList.scss";
 
-const STATUSES = ["Backlog", "In Progress", "Done"];
-const PRIORITIES = ["Low", "Medium", "High"];
+const STATUSES: TaskStatus[] = ["Backlog", "In Progress", "Done"];
+const PRIORITIES: TaskPriority[] = ["Low", "Medium", "High"];
+
+interface TaskListProps {
+  tasks: Task[];
+  onStatusChange: (taskId: number, status: TaskStatus) => void;
+  onPriorityChange: (taskId: number, priority: TaskPriority) => void;
+  onDelete: (taskId: number) => void;
+}
 
 export default function TaskList({
   tasks,
   onStatusChange,
   onPriorityChange,
   onDelete,
-}) {
-  const handleDelete = (t) => {
+}: TaskListProps) {
+  const handleDelete = (t: Task) => {
     const ok = window.confirm(`Удалить задачу «${t.title}»?`);
     if (ok) onDelete?.(t.id);
   };
@@ -23,7 +31,7 @@ export default function TaskList({
             <strong>{t.title}</strong>{" "}
             <select
               value={t.status ?? "Backlog"}
-              onChange={(e) => onStatusChange?.(t.id, e.target.value)}
+              onChange={(e) => onStatusChange?.(t.id, e.target.value as TaskStatus)}
             >
               {STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -33,7 +41,7 @@ export default function TaskList({
             </select>{" "}
             <select
               value={t.priority ?? "Medium"}
-              onChange={(e) => onPriorityChange?.(t.id, e.target.value)}
+              onChange={(e) => onPriorityChange?.(t.id, e.target.value as TaskPriority)}
             >
               {PRIORITIES.map((p) => (
                 <option key={p} value={p}>

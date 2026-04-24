@@ -1,37 +1,38 @@
 import { useEffect, useMemo, useState } from "react";
+import { Task, TaskStatus, TaskPriority } from "../types";
 
-export function useTasks(apiBaseUrl) {
+const fetchJson = async <T>(url: string, options?: RequestInit): Promise<T> => {
+  const res = await fetch(url, options);
+  if (!res.ok) {
+    const message = await res.text().catch(() => "");
+    throw new Error(message || `Request failed (${res.status})`);
+  }
+  return res.json() as Promise<T>;
+};
+
+export function useTasks(apiBaseUrl?: string) {
   const API_BASE_URL = useMemo(
     () => apiBaseUrl ?? "http://localhost:8000",
     [apiBaseUrl],
   );
 
-  const [tasks, setTasks] = useState([]);
-  const [search, setSearch] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [search, setSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const SEARCH_DEBOUNCE_MS = 300;
   const STARTUP_RETRY_MS = 800;
 
-  const fetchJson = async (url, options) => {
-    const res = await fetch(url, options);
-    if (!res.ok) {
-      const message = await res.text().catch(() => "");
-      throw new Error(message || `Request failed (${res.status})`);
-    }
-    return res.json();
-  };
-
   useEffect(() => {
     let cancelled = false;
-    let retryId = null;
+    let retryId: ReturnType<typeof setTimeout> | null = null;
 
     const run = async () => {
       try {
-        const data = await fetchJson(
+        const data = await fetchJson<Task[]>(
           `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
         );
         if (!cancelled) setTasks(data);
-        if (!cancelled) setIsLoading(false); 
+        if (!cancelled) setIsLoading(false);
       } catch (e) {
         console.error(e);
         if (!cancelled && isLoading) {
@@ -50,16 +51,16 @@ export function useTasks(apiBaseUrl) {
   }, [API_BASE_URL, search, isLoading]);
 
   const addTask = async (
-    title,
-    status = "Backlog",
-    priority = "Medium",
-    userId = 1,
-  ) => {
+    title: string,
+    status: TaskStatus = "Backlog",
+    priority: TaskPriority = "Medium",
+    userId: number = 1,
+  ): Promise<boolean> => {
     try {
       const normalizedTitle = String(title ?? "").trim().slice(0, 255);
       if (!normalizedTitle) return false;
 
-      await fetchJson(`${API_BASE_URL}/tasks`, {
+      await fetchJson<Task>(`${API_BASE_URL}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -69,7 +70,7 @@ export function useTasks(apiBaseUrl) {
           user_id: userId,
         }),
       });
-      const data = await fetchJson(`${API_BASE_URL}/tasks`);
+      const data = await fetchJson<Task[]>(`${API_BASE_URL}/tasks`);
       setTasks(data);
       return true;
     } catch (e) {
@@ -78,9 +79,13 @@ export function useTasks(apiBaseUrl) {
     }
   };
 
-  const updateTaskStatus = async (taskId, status, userId = 1) => {
+  const updateTaskStatus = async (
+    taskId: number,
+    status: TaskStatus,
+    userId: number = 1,
+  ): Promise<boolean> => {
     try {
-      await fetchJson(`${API_BASE_URL}/tasks/${taskId}/status`, {
+      await fetchJson<Task>(`${API_BASE_URL}/tasks/${taskId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status, user_id: userId }),
@@ -95,9 +100,13 @@ export function useTasks(apiBaseUrl) {
     }
   };
 
-  const updateTaskPriority = async (taskId, priority, userId = 1) => {
+  const updateTaskPriority = async (
+    taskId: number,
+    priority: TaskPriority,
+    userId: number = 1,
+  ): Promise<boolean> => {
     try {
-      await fetchJson(`${API_BASE_URL}/tasks/${taskId}/priority`, {
+      await fetchJson<Task>(`${API_BASE_URL}/tasks/${taskId}/priority`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ priority, user_id: userId }),
@@ -112,12 +121,12 @@ export function useTasks(apiBaseUrl) {
     }
   };
 
-  const deleteTask = async (taskId) => {
+  const deleteTask = async (taskId: number): Promise<boolean> => {
     try {
-      await fetchJson(`${API_BASE_URL}/tasks/${taskId}`, {
+      await fetchJson<void>(`${API_BASE_URL}/tasks/${taskId}`, {
         method: "DELETE",
       });
-      const data = await fetchJson(
+      const data = await fetchJson<Task[]>(
         `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
       );
       setTasks(data);
@@ -139,4 +148,3 @@ export function useTasks(apiBaseUrl) {
     deleteTask,
   };
 }
-

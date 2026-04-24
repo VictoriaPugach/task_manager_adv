@@ -1,8 +1,19 @@
 import React from "react";
+import { TaskStatus, TaskPriority } from "../types";
 import "./TaskInput.scss";
 
-const STATUSES = ["Backlog", "In Progress", "Done"];
-const PRIORITIES = ["Low", "Medium", "High"];
+const STATUSES: TaskStatus[] = ["Backlog", "In Progress", "Done"];
+const PRIORITIES: TaskPriority[] = ["Low", "Medium", "High"];
+
+interface TaskInputProps {
+  text: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  onTextChange: React.ChangeEventHandler<HTMLInputElement>;
+  onStatusChange: React.ChangeEventHandler<HTMLSelectElement>;
+  onPriorityChange: React.ChangeEventHandler<HTMLSelectElement>;
+  onAdd: () => void;
+}
 
 export default function TaskInput({
   text,
@@ -12,7 +23,7 @@ export default function TaskInput({
   onStatusChange,
   onPriorityChange,
   onAdd,
-}) {
+}: TaskInputProps) {
   return (
     <div className="taskInput">
       <input value={text} onChange={onTextChange} placeholder="New task title" />
@@ -34,4 +45,3 @@ export default function TaskInput({
     </div>
   );
 }
-

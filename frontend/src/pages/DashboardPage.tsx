@@ -17,7 +17,36 @@ import "./DashboardPage.scss";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 const PIE_COLORS = ["#6366f1", "#f59e0b", "#10b981"];
 
-function formatTime(isoString) {
+interface FastestUser {
+  user_name: string;
+  avg_seconds: number;
+  done_count: number;
+}
+
+interface StatusDistribution {
+  status: string;
+  count: number;
+}
+
+interface NonDonePoint {
+  time: string;
+  count: number;
+}
+
+interface QualityScore {
+  user_name: string;
+  score: number;
+  done_count: number;
+}
+
+interface Stats {
+  fastest_users: FastestUser[];
+  status_distribution: StatusDistribution[];
+  non_done_over_time: NonDonePoint[];
+  quality_scores: QualityScore[];
+}
+
+function formatTime(isoString: string): string {
   const d = new Date(isoString);
   const parts = new Intl.DateTimeFormat("en-GB", {
     weekday: "short",
@@ -29,13 +58,13 @@ function formatTime(isoString) {
     timeZone: "Europe/Moscow",
   }).formatToParts(d);
 
-  const get = (type) => parts.find((p) => p.type === type)?.value ?? "";
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("weekday")} ${get("day")}.${get("month")} ${get("hour")}:${get(
     "minute",
   )}`;
 }
 
-function formatSeconds(sec) {
+function formatSeconds(sec: number): string {
   if (sec < 60) return `${sec}s`;
   if (sec < 3600) return `${Math.floor(sec / 60)}m ${sec % 60}s`;
   const h = Math.floor(sec / 3600);
@@ -44,17 +73,17 @@ function formatSeconds(sec) {
 }
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState(null);
-  const [error, setError] = useState(null);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/stats`)
       .then((r) => {
         if (!r.ok) throw new Error(`Server error ${r.status}`);
-        return r.json();
+        return r.json() as Promise<Stats>;
       })
       .then(setStats)
-      .catch((e) => setError(e.message));
+      .catch((e: Error) => setError(e.message));
   }, []);
 
   if (error) return <div className="dashboard__error">Ошибка: {error}</div>;
@@ -114,8 +143,8 @@ export default function DashboardPage() {
                 innerRadius={65}
                 outerRadius={100}
                 paddingAngle={3}
-                label={({ name, percent }) =>
-                  `${name} ${(percent * 100).toFixed(0)}%`
+                label={({ name, percent }: { name?: string; percent?: number }) =>
+                  `${name ?? ""} ${((percent ?? 0) * 100).toFixed(0)}%`
                 }
               >
                 {stats.status_distribution.map((entry, index) => (

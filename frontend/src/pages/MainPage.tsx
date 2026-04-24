@@ -6,15 +6,16 @@ import Spinner from "../components/Spinner";
 import UserSelect from "../components/UserSelect";
 import { useTasks } from "../hooks/useTasks";
 import { useUsers } from "../hooks/useUsers";
+import { TaskStatus, TaskPriority } from "../types";
 import "./MainPage.scss";
 
 export default function MainPage() {
-  const [text, setText] = useState("");
-  const [status, setStatus] = useState("Backlog");
-  const [priority, setPriority] = useState("Medium");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [priorityFilter, setPriorityFilter] = useState("all");
-  const [currentUserId, setCurrentUserId] = useState(1);
+  const [text, setText] = useState<string>("");
+  const [status, setStatus] = useState<TaskStatus>("Backlog");
+  const [priority, setPriority] = useState<TaskPriority>("Medium");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [priorityFilter, setPriorityFilter] = useState<string>("all");
+  const [currentUserId, setCurrentUserId] = useState<number>(1);
 
   const {
     tasks,
@@ -60,8 +61,8 @@ export default function MainPage() {
         status={status}
         priority={priority}
         onTextChange={(e) => setText(e.target.value)}
-        onStatusChange={(e) => setStatus(e.target.value)}
-        onPriorityChange={(e) => setPriority(e.target.value)}
+        onStatusChange={(e) => setStatus(e.target.value as TaskStatus)}
+        onPriorityChange={(e) => setPriority(e.target.value as TaskPriority)}
         onAdd={onAdd}
       />
 
@@ -84,4 +85,3 @@ export default function MainPage() {
     </div>
   );
 }
-
