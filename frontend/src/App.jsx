@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import SearchInput from './components/SearchInput';
+import TaskSearch from "./components/TaskSearch";
 import TaskInput from './components/TaskInput';
 import TaskList from './components/TaskList';
 import Spinner from "./components/Spinner";
@@ -10,6 +10,8 @@ function App() {
   const [text, setText] = useState("");
   const [status, setStatus] = useState("Backlog");
   const [priority, setPriority] = useState("Medium");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [priorityFilter, setPriorityFilter] = useState("all");
   const {
     tasks,
     setSearch,
@@ -26,11 +28,23 @@ function App() {
     if (ok) setText("");
   };
 
+  const filteredTasks = tasks.filter((t) => {
+    if (statusFilter !== "all" && t.status !== statusFilter) return false;
+    if (priorityFilter !== "all" && t.priority !== priorityFilter) return false;
+    return true;
+  });
+
   return (
     <div className="app">
       <h1>Task Manager</h1>
       
-      <SearchInput onChange={(e) => setSearch(e.target.value)} />
+      <TaskSearch
+        onSearchChange={(e) => setSearch(e.target.value)}
+        statusFilter={statusFilter}
+        onStatusFilterChange={(e) => setStatusFilter(e.target.value)}
+        priorityFilter={priorityFilter}
+        onPriorityFilterChange={(e) => setPriorityFilter(e.target.value)}
+      />
 
       <TaskInput
         text={text}
@@ -43,13 +57,13 @@ function App() {
       />
 
       {isLoading ? (
-        <div style={{ marginTop: 12 }}>
+        <div className="app__spinner">
           <Spinner />
         </div>
       ) : null}
 
       <TaskList
-        tasks={tasks}
+        tasks={filteredTasks}
         onStatusChange={updateTaskStatus}
         onPriorityChange={updateTaskPriority}
       />
