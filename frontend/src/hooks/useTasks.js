@@ -8,8 +8,9 @@ export function useTasks(apiBaseUrl) {
 
   const [tasks, setTasks] = useState([]);
   const [search, setSearch] = useState("");
-  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
   const SEARCH_DEBOUNCE_MS = 300;
+  const STARTUP_RETRY_MS = 800;
 
   const fetchJson = async (url, options) => {
     const res = await fetch(url, options);
@@ -22,29 +23,34 @@ export function useTasks(apiBaseUrl) {
 
   useEffect(() => {
     let cancelled = false;
-    const timeoutId = setTimeout(() => {
-      (async () => {
-        try {
-          setError("");
-          const data = await fetchJson(
-            `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
-          );
-          if (!cancelled) setTasks(data);
-        } catch (e) {
-          if (!cancelled) setError(e?.message || "Something went wrong");
+    let retryId = null;
+
+    const run = async () => {
+      try {
+        const data = await fetchJson(
+          `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
+        );
+        if (!cancelled) setTasks(data);
+        if (!cancelled) setIsLoading(false); 
+      } catch (e) {
+        console.error(e);
+        if (!cancelled && isLoading) {
+          retryId = setTimeout(run, STARTUP_RETRY_MS);
         }
-      })();
-    }, SEARCH_DEBOUNCE_MS);
+      }
+    };
+
+    const timeoutId = setTimeout(run, SEARCH_DEBOUNCE_MS);
 
     return () => {
       clearTimeout(timeoutId);
+      if (retryId) clearTimeout(retryId);
       cancelled = true;
     };
-  }, [API_BASE_URL, search]);
+  }, [API_BASE_URL, search, isLoading]);
 
   const addTask = async (title) => {
     try {
-      setError("");
       await fetchJson(`${API_BASE_URL}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -54,11 +60,11 @@ export function useTasks(apiBaseUrl) {
       setTasks(data);
       return true;
     } catch (e) {
-      setError(e?.message || "Something went wrong");
+      console.error(e);
       return false;
     }
   };
 
-  return { tasks, search, setSearch, error, setError, addTask };
+  return { tasks, search, setSearch, isLoading, addTask };
 }
 

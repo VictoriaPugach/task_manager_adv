@@ -1,10 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import os
-import pymysql
-import time
 
-from backend.routes.tasks import router as tasks_router
+from db import wait_for_db
+from routes.tasks import router as tasks_router
 
 app = FastAPI()
 
@@ -17,11 +15,7 @@ app.add_middleware(
 
 app.include_router(tasks_router)
 
-def get_db_connection():
-    return pymysql.connect(
-        host=os.getenv("DB_HOST", "db"),
-        user=os.getenv("DB_USER", "root"), 
-        password=os.getenv("DB_PASSWORD", "password"),
-        database=os.getenv("DB_NAME", "test_db"),
-        cursorclass=pymysql.cursors.DictCursor
-    )
+
+@app.on_event("startup")
+def _startup_wait_for_db():
+    wait_for_db()

@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import SearchInput from './components/SearchInput';
 import TaskInput from './components/TaskInput';
 import TaskList from './components/TaskList';
+import Spinner from "./components/Spinner";
 import './App.scss';
 import { useTasks } from "./hooks/useTasks";
 
 function App() {
   const [text, setText] = useState("");
-  const { tasks, setSearch, error, setError, addTask } = useTasks(
+  const { tasks, setSearch, isLoading, addTask } = useTasks(
     import.meta.env.VITE_API_BASE_URL,
   );
 
@@ -28,12 +29,9 @@ function App() {
         onAdd={onAdd}
       />
 
-      {error ? (
-        <div className="error" role="alert">
-          {error}
-          <button className="error__btn" onClick={() => setError("")}>
-            OK
-          </button>
+      {isLoading ? (
+        <div style={{ marginTop: 12 }}>
+          <Spinner />
         </div>
       ) : null}
 
