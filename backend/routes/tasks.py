@@ -7,6 +7,27 @@ ALLOWED_STATUSES = {"Backlog", "In Progress", "Done"}
 ALLOWED_PRIORITIES = {"Low", "Medium", "High"}
 
 
+@router.get("/users")
+def get_users():
+    conn = None
+    cursor = None
+
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, name FROM users ORDER BY id")
+        return cursor.fetchall()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        try:
+            if cursor:
+                cursor.close()
+        finally:
+            if conn:
+                conn.close()
+
+
 @router.get("/tasks")
 def get_tasks(search: str = None):
     conn = None

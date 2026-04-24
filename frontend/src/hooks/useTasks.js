@@ -49,7 +49,12 @@ export function useTasks(apiBaseUrl) {
     };
   }, [API_BASE_URL, search, isLoading]);
 
-  const addTask = async (title, status = "Backlog", priority = "Medium") => {
+  const addTask = async (
+    title,
+    status = "Backlog",
+    priority = "Medium",
+    userId = 1,
+  ) => {
     try {
       const normalizedTitle = String(title ?? "").trim().slice(0, 255);
       if (!normalizedTitle) return false;
@@ -57,7 +62,12 @@ export function useTasks(apiBaseUrl) {
       await fetchJson(`${API_BASE_URL}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: normalizedTitle, status, priority, user_id: 1 }),
+        body: JSON.stringify({
+          title: normalizedTitle,
+          status,
+          priority,
+          user_id: userId,
+        }),
       });
       const data = await fetchJson(`${API_BASE_URL}/tasks`);
       setTasks(data);

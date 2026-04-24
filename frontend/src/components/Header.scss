@@ -1,0 +1,29 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.header__title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.header__nav {
+  display: flex;
+  gap: 10px;
+}
+
+.header__link {
+  text-decoration: none;
+  color: inherit;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.header__link--active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
