@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import SearchInput from './components/SearchInput';
 import TaskInput from './components/TaskInput';
 import TaskList from './components/TaskList';
+import './App.scss';
 
 function App() {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -28,7 +29,7 @@ function App() {
   };
 
   return (
-    <div style={{ padding: '40px', fontFamily: 'sans-serif' }}>
+    <div className="app">
       <h1>Task Manager</h1>
       
       <SearchInput onChange={(e) => setSearch(e.target.value)} />

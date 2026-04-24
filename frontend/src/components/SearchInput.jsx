@@ -1,8 +1,9 @@
 import React from "react";
+import "./SearchInput.scss";
 
 export default function SearchInput({ onChange }) {
   return (
-    <div style={{ marginBottom: "20px" }}>
+    <div className="searchInput">
       <input placeholder="Search tasks..." onChange={onChange} />
     </div>
   );
