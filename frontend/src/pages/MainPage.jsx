@@ -72,8 +72,12 @@ export default function MainPage() {
 
       <TaskList
         tasks={filteredTasks}
-        onStatusChange={updateTaskStatus}
-        onPriorityChange={updateTaskPriority}
+        onStatusChange={(taskId, nextStatus) =>
+          updateTaskStatus(taskId, nextStatus, currentUserId)
+        }
+        onPriorityChange={(taskId, nextPriority) =>
+          updateTaskPriority(taskId, nextPriority, currentUserId)
+        }
       />
     </div>
   );

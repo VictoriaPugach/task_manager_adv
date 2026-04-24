@@ -136,6 +136,7 @@ async def update_task_status(task_id: int, request: Request):
     try:
         data = await request.json()
         status = data.get("status", "")
+        changed_by_user_id = data.get("user_id", 1)
 
         if not isinstance(status, str):
             raise HTTPException(status_code=400, detail="status must be a string")
@@ -143,9 +144,28 @@ async def update_task_status(task_id: int, request: Request):
         if status not in ALLOWED_STATUSES:
             raise HTTPException(status_code=400, detail="invalid status")
 
+        try:
+            changed_by_user_id = int(changed_by_user_id)
+        except Exception:
+            changed_by_user_id = 1
+
         conn = get_db_connection()
         cursor = conn.cursor()
+        cursor.execute("SELECT status FROM tasks WHERE id = %s", (task_id,))
+        row = cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="task not found")
+        old_status = row.get("status")
+
         cursor.execute("UPDATE tasks SET status = %s WHERE id = %s", (status, task_id))
+        if old_status != status:
+            cursor.execute(
+                """
+                INSERT INTO task_change_log (task_id, changed_by_user_id, field_name, old_value, new_value)
+                VALUES (%s, %s, 'status', %s, %s)
+                """,
+                (task_id, changed_by_user_id, old_status, status),
+            )
         conn.commit()
         return {"status": "updated"}
     except HTTPException:
@@ -169,6 +189,7 @@ async def update_task_priority(task_id: int, request: Request):
     try:
         data = await request.json()
         priority = data.get("priority", "")
+        changed_by_user_id = data.get("user_id", 1)
 
         if not isinstance(priority, str):
             raise HTTPException(status_code=400, detail="priority must be a string")
@@ -176,11 +197,30 @@ async def update_task_priority(task_id: int, request: Request):
         if priority not in ALLOWED_PRIORITIES:
             raise HTTPException(status_code=400, detail="invalid priority")
 
+        try:
+            changed_by_user_id = int(changed_by_user_id)
+        except Exception:
+            changed_by_user_id = 1
+
         conn = get_db_connection()
         cursor = conn.cursor()
+        cursor.execute("SELECT priority FROM tasks WHERE id = %s", (task_id,))
+        row = cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="task not found")
+        old_priority = row.get("priority")
+
         cursor.execute(
             "UPDATE tasks SET priority = %s WHERE id = %s", (priority, task_id)
         )
+        if old_priority != priority:
+            cursor.execute(
+                """
+                INSERT INTO task_change_log (task_id, changed_by_user_id, field_name, old_value, new_value)
+                VALUES (%s, %s, 'priority', %s, %s)
+                """,
+                (task_id, changed_by_user_id, old_priority, priority),
+            )
         conn.commit()
         return {"status": "updated"}
     except HTTPException:
