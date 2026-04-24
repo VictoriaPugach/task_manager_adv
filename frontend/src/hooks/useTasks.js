@@ -9,6 +9,7 @@ export function useTasks(apiBaseUrl) {
   const [tasks, setTasks] = useState([]);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
+  const SEARCH_DEBOUNCE_MS = 300;
 
   const fetchJson = async (url, options) => {
     const res = await fetch(url, options);
@@ -21,20 +22,22 @@ export function useTasks(apiBaseUrl) {
 
   useEffect(() => {
     let cancelled = false;
-
-    (async () => {
-      try {
-        setError("");
-        const data = await fetchJson(
-          `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
-        );
-        if (!cancelled) setTasks(data);
-      } catch (e) {
-        if (!cancelled) setError(e?.message || "Something went wrong");
-      }
-    })();
+    const timeoutId = setTimeout(() => {
+      (async () => {
+        try {
+          setError("");
+          const data = await fetchJson(
+            `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
+          );
+          if (!cancelled) setTasks(data);
+        } catch (e) {
+          if (!cancelled) setError(e?.message || "Something went wrong");
+        }
+      })();
+    }, SEARCH_DEBOUNCE_MS);
 
     return () => {
+      clearTimeout(timeoutId);
       cancelled = true;
     };
   }, [API_BASE_URL, search]);
