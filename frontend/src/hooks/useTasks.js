@@ -51,10 +51,13 @@ export function useTasks(apiBaseUrl) {
 
   const addTask = async (title) => {
     try {
+      const normalizedTitle = String(title ?? "").trim().slice(0, 255);
+      if (!normalizedTitle) return false;
+
       await fetchJson(`${API_BASE_URL}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, user_id: 1 }),
+        body: JSON.stringify({ title: normalizedTitle, user_id: 1 }),
       });
       const data = await fetchJson(`${API_BASE_URL}/tasks`);
       setTasks(data);

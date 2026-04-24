@@ -11,6 +11,13 @@ def get_tasks(search: str = None):
     cursor = None
 
     try:
+        if isinstance(search, str):
+            search = search.strip()
+            if not search:
+                search = None
+            elif len(search) > 100:
+                search = search[:100]
+
         conn = get_db_connection()
         cursor = conn.cursor()
 
@@ -47,11 +54,21 @@ async def create_task(request: Request):
 
     try:
         data = await request.json()
-        title = data.get("title")
+        title = data.get("title", "")
         user_id = data.get("user_id", 1)
 
+        if not isinstance(title, str):
+            raise HTTPException(status_code=400, detail="title must be a string")
+        title = title.strip()
         if not title:
             raise HTTPException(status_code=400, detail="title is required")
+        if len(title) > 255:
+            title = title[:255]
+
+        try:
+            user_id = int(user_id)
+        except Exception:
+            raise HTTPException(status_code=400, detail="user_id must be an integer")
 
         conn = get_db_connection()
         cursor = conn.cursor()
