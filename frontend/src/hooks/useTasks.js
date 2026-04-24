@@ -78,12 +78,12 @@ export function useTasks(apiBaseUrl) {
     }
   };
 
-  const updateTaskStatus = async (taskId, status) => {
+  const updateTaskStatus = async (taskId, status, userId = 1) => {
     try {
       await fetchJson(`${API_BASE_URL}/tasks/${taskId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, user_id: userId }),
       });
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, status } : t)),
@@ -95,16 +95,32 @@ export function useTasks(apiBaseUrl) {
     }
   };
 
-  const updateTaskPriority = async (taskId, priority) => {
+  const updateTaskPriority = async (taskId, priority, userId = 1) => {
     try {
       await fetchJson(`${API_BASE_URL}/tasks/${taskId}/priority`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priority }),
+        body: JSON.stringify({ priority, user_id: userId }),
       });
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, priority } : t)),
       );
+      return true;
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  };
+
+  const deleteTask = async (taskId) => {
+    try {
+      await fetchJson(`${API_BASE_URL}/tasks/${taskId}`, {
+        method: "DELETE",
+      });
+      const data = await fetchJson(
+        `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
+      );
+      setTasks(data);
       return true;
     } catch (e) {
       console.error(e);
@@ -120,6 +136,7 @@ export function useTasks(apiBaseUrl) {
     addTask,
     updateTaskStatus,
     updateTaskPriority,
+    deleteTask,
   };
 }
 

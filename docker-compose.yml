@@ -10,6 +10,7 @@ services:
     ports:
       - "3306:3306"
     volumes:
+      - mysql_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 
   backend:
@@ -39,3 +40,6 @@ services:
       - "3000:3000"
     environment:
       - WDS_SOCKET_PORT=0
+
+volumes:
+  mysql_data:
