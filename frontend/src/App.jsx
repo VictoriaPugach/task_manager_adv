@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import SearchInput from './components/SearchInput';
+import TaskInput from './components/TaskInput';
+import TaskList from './components/TaskList';
 
 function App() {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -28,29 +31,15 @@ function App() {
     <div style={{ padding: '40px', fontFamily: 'sans-serif' }}>
       <h1>Task Manager</h1>
       
-      <div style={{ marginBottom: '20px' }}>
-        <input 
-          placeholder="Search tasks..." 
-          onChange={(e) => setSearch(e.target.value)} 
-        />
-      </div>
+      <SearchInput onChange={(e) => setSearch(e.target.value)} />
 
-      <div style={{ marginBottom: '20px' }}>
-        <input 
-          value={text} 
-          onChange={(e) => setText(e.target.value)} 
-          placeholder="New task title"
-        />
-        <button onClick={addTask}>Add Task</button>
-      </div>
+      <TaskInput
+        text={text}
+        onTextChange={(e) => setText(e.target.value)}
+        onAdd={addTask}
+      />
 
-      <ul>
-        {tasks.map(t => (
-           <li key={Math.random()}>  {/* ASK: почему Math.random()? */}
-            <strong>{t.title}</strong> — <small>Author: {t.user_name}</small>
-          </li>
-        ))}
-      </ul>
+      <TaskList tasks={tasks} />
     </div>
   );
 }
