@@ -23,6 +23,7 @@ export default function MainPage() {
     addTask,
     updateTaskStatus,
     updateTaskPriority,
+    deleteTask,
   } = useTasks(import.meta.env.VITE_API_BASE_URL);
 
   const { users } = useUsers(import.meta.env.VITE_API_BASE_URL);
@@ -78,6 +79,7 @@ export default function MainPage() {
         onPriorityChange={(taskId, nextPriority) =>
           updateTaskPriority(taskId, nextPriority, currentUserId)
         }
+        onDelete={deleteTask}
       />
     </div>
   );

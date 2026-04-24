@@ -112,6 +112,22 @@ export function useTasks(apiBaseUrl) {
     }
   };
 
+  const deleteTask = async (taskId) => {
+    try {
+      await fetchJson(`${API_BASE_URL}/tasks/${taskId}`, {
+        method: "DELETE",
+      });
+      const data = await fetchJson(
+        `${API_BASE_URL}/tasks?search=${encodeURIComponent(search)}`,
+      );
+      setTasks(data);
+      return true;
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  };
+
   return {
     tasks,
     search,
@@ -120,6 +136,7 @@ export function useTasks(apiBaseUrl) {
     addTask,
     updateTaskStatus,
     updateTaskPriority,
+    deleteTask,
   };
 }
 

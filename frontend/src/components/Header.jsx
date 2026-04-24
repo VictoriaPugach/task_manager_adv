@@ -22,7 +22,7 @@ export default function Header() {
             isActive ? "header__link header__link--active" : "header__link"
           }
         >
-          Dashboard
+          Статистика
         </NavLink>
       </nav>
     </header>

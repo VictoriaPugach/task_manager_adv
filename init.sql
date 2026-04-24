@@ -8,6 +8,7 @@ CREATE TABLE tasks (
     title VARCHAR(255) NOT NULL,
     status VARCHAR(32) NOT NULL DEFAULT 'Backlog',
     priority VARCHAR(16) NOT NULL DEFAULT 'Medium',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     user_id INT,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
