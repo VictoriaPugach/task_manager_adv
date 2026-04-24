@@ -11,6 +11,9 @@ async function fetchJson<T>(url: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+const priClass = (p: TaskPriority) =>
+  p === "Low" ? "formSelect--pri-low" : p === "Medium" ? "formSelect--pri-med" : "formSelect--pri-high";
+
 const fmt = (iso: string | null | undefined) =>
   !iso
     ? "—"
@@ -92,11 +95,14 @@ export default function TaskList({
                 aria-expanded={open}
                 onClick={() => setOpenId(open ? null : t.id)}
               >
-                <strong className="taskList__title">{t.title}</strong>
-                <span className={`taskList__chevron${open ? " taskList__chevron--open" : ""}`} />
+                <span className="taskList__titleGroup">
+                  <strong className="taskList__title">{t.title}</strong>
+                  <span className={`taskList__chevron${open ? " taskList__chevron--open" : ""}`} />
+                </span>
               </button>
               <div className="taskList__controls">
                 <select
+                  className="formSelect"
                   value={t.status}
                   onChange={(e) => onStatusChange(t.id, e.target.value as TaskStatus)}
                 >
@@ -107,6 +113,7 @@ export default function TaskList({
                   ))}
                 </select>
                 <select
+                  className={`formSelect ${priClass(t.priority)}`}
                   value={t.priority}
                   onChange={(e) => onPriorityChange(t.id, e.target.value as TaskPriority)}
                 >

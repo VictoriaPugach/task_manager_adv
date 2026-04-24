@@ -42,51 +42,56 @@ export default function MainPage() {
 
   return (
     <div className="mainPage">
-      <UserSelect
-        users={users}
-        currentUserId={currentUserId}
-        onChange={(e) => setCurrentUserId(Number(e.target.value))}
-      />
-
-      <TaskSearch
-        onSearchChange={(e) => setSearch(e.target.value)}
-        statusFilter={statusFilter}
-        onStatusFilterChange={(e) => setStatusFilter(e.target.value)}
-        priorityFilter={priorityFilter}
-        onPriorityFilterChange={(e) => setPriorityFilter(e.target.value)}
-      />
-
-      <TaskInput
-        text={text}
-        status={status}
-        priority={priority}
-        onTextChange={(e) => setText(e.target.value)}
-        onStatusChange={(e) => setStatus(e.target.value as TaskStatus)}
-        onPriorityChange={(e) => setPriority(e.target.value as TaskPriority)}
-        onAdd={onAdd}
-      />
-
-      {isLoading ? (
-        <div className="mainPage__spinner">
-          <Spinner />
-        </div>
-      ) : null}
-
-      {!isLoading && filteredTasks.length === 0 ? (
-        <p className="mainPage__empty">Список задач пуст.</p>
-      ) : !isLoading ? (
-        <TaskList
-          tasks={filteredTasks}
-          apiBaseUrl={import.meta.env.VITE_API_BASE_URL}
-          onStatusChange={(taskId: number, nextStatus: TaskStatus) =>
-            updateTaskStatus(taskId, nextStatus, currentUserId)
-          }
-          onPriorityChange={(taskId: number, nextPriority: TaskPriority) =>
-            updateTaskPriority(taskId, nextPriority, currentUserId)
-          }
-          onDelete={deleteTask}
+      <div className="mainPage__column">
+        <UserSelect
+          users={users}
+          currentUserId={currentUserId}
+          onChange={(e) => setCurrentUserId(Number(e.target.value))}
         />
-      ) : null}
+
+        <div className="mainPage__searchWrap">
+          <TaskSearch
+            onSearchChange={(e) => setSearch(e.target.value)}
+            statusFilter={statusFilter}
+            onStatusFilterChange={(e) => setStatusFilter(e.target.value)}
+            priorityFilter={priorityFilter}
+            onPriorityFilterChange={(e) => setPriorityFilter(e.target.value)}
+          />
+        </div>
+
+        <p className="mainPage__addLead">Новая задача</p>
+        <TaskInput
+          text={text}
+          status={status}
+          priority={priority}
+          onTextChange={(e) => setText(e.target.value)}
+          onStatusChange={(e) => setStatus(e.target.value as TaskStatus)}
+          onPriorityChange={(e) => setPriority(e.target.value as TaskPriority)}
+          onAdd={onAdd}
+        />
+
+        {isLoading ? (
+          <div className="mainPage__spinner">
+            <Spinner />
+          </div>
+        ) : null}
+
+        {!isLoading && filteredTasks.length === 0 ? (
+          <p className="mainPage__empty">Список задач пуст.</p>
+        ) : !isLoading ? (
+          <TaskList
+            tasks={filteredTasks}
+            apiBaseUrl={import.meta.env.VITE_API_BASE_URL}
+            onStatusChange={(taskId: number, nextStatus: TaskStatus) =>
+              updateTaskStatus(taskId, nextStatus, currentUserId)
+            }
+            onPriorityChange={(taskId: number, nextPriority: TaskPriority) =>
+              updateTaskPriority(taskId, nextPriority, currentUserId)
+            }
+            onDelete={deleteTask}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

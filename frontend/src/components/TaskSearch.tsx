@@ -4,6 +4,13 @@ import Select from "./Select";
 import { SelectOption } from "../types";
 import "./TaskSearch.scss";
 
+function priFilterClass(v: string): string | undefined {
+  if (v === "Low") return "formSelect--pri-low";
+  if (v === "Medium") return "formSelect--pri-med";
+  if (v === "High") return "formSelect--pri-high";
+  return undefined;
+}
+
 const STATUS_OPTIONS: SelectOption[] = [
   { value: "all", label: "All statuses" },
   { value: "Backlog", label: "Backlog" },
@@ -47,6 +54,7 @@ export default function TaskSearch({
           value={priorityFilter}
           onChange={onPriorityFilterChange}
           options={PRIORITY_OPTIONS}
+          className={priFilterClass(priorityFilter)}
         />
       </div>
     </div>

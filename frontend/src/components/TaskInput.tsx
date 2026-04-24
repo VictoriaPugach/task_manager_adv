@@ -15,6 +15,9 @@ interface TaskInputProps {
   onAdd: () => void;
 }
 
+const priClass = (p: TaskPriority) =>
+  p === "Low" ? "formSelect--pri-low" : p === "Medium" ? "formSelect--pri-med" : "formSelect--pri-high";
+
 export default function TaskInput({
   text,
   status,
@@ -27,14 +30,18 @@ export default function TaskInput({
   return (
     <div className="taskInput">
       <input value={text} onChange={onTextChange} placeholder="New task title" />
-      <select value={status} onChange={onStatusChange}>
+      <select className="formSelect" value={status} onChange={onStatusChange}>
         {STATUSES.map((s) => (
           <option key={s} value={s}>
             {s}
           </option>
         ))}
       </select>
-      <select value={priority} onChange={onPriorityChange}>
+      <select
+        className={`formSelect ${priClass(priority)}`}
+        value={priority}
+        onChange={onPriorityChange}
+      >
         {PRIORITIES.map((p) => (
           <option key={p} value={p}>
             {p}

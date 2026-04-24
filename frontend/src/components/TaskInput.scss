@@ -1,10 +1,16 @@
 .taskInput {
   margin-bottom: 20px;
-  font-family: 'Cera Pro', Arial, sans-serif;
+  font-family: inherit;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 
   input,
   textarea {
-    font-family: 'Cera Pro', Arial, sans-serif;
+    flex: 1 1 200px;
+    min-width: 0;
+    font-family: inherit;
     font-size: 14px;
     padding: 8px 12px;
     border: 1px solid var(--border);
